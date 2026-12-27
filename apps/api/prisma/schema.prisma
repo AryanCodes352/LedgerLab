@@ -1,0 +1,173 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum JournalStatus {
+  DRAFT
+  POSTED
+}
+
+enum LedgerDirection {
+  DEBIT
+  CREDIT
+}
+
+enum ReconciliationStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum StatementFormat {
+  CSV
+  JSON
+}
+
+enum DiscrepancyKind {
+  MISSING_IN_LEDGER
+  MISSING_IN_STATEMENT
+  AMOUNT_MISMATCH
+  DUPLICATE_REFERENCE
+}
+
+enum AuditAction {
+  ACCOUNT_CREATED
+  JOURNAL_POSTED
+  JOURNAL_REVERSED
+  RECONCILIATION_COMPLETED
+}
+
+model Account {
+  id                    String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId           String?               @map("workspace_id") @db.Uuid
+  workspace             DemoWorkspace?        @relation(fields: [workspaceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  code                  String                @db.VarChar(64)
+  name                  String                @db.VarChar(120)
+  currency              String                @default(dbgenerated()) @db.VarChar(3)
+  balancePaise          BigInt                @default(dbgenerated()) @map("balance_paise")
+  allowOverdraft        Boolean               @default(dbgenerated()) @map("allow_overdraft")
+  createdAt             DateTime              @default(dbgenerated()) @map("created_at") @db.Timestamptz(3)
+  ledgerLines           LedgerLine[]
+  reconciliationBatches ReconciliationBatch[]
+
+  @@unique([workspaceId, code])
+  @@index([workspaceId, id])
+  @@map("accounts")
+}
+
+model JournalEntry {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId    String?         @map("workspace_id") @db.Uuid
+  workspace      DemoWorkspace?  @relation(fields: [workspaceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  status         JournalStatus   @default(DRAFT)
+  memo           String?         @db.VarChar(500)
+  reference      String?         @db.VarChar(120)
+  reversalOfId   String?         @unique @map("reversal_of_id") @db.Uuid
+  createdAt      DateTime        @default(dbgenerated()) @map("created_at") @db.Timestamptz(3)
+  postedAt       DateTime?       @map("posted_at") @db.Timestamptz(3)
+  reversalOf     JournalEntry?   @relation("JournalReversal", fields: [reversalOfId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  reversal       JournalEntry?   @relation("JournalReversal")
+  ledgerLines    LedgerLine[]
+  idempotencyKey IdempotencyKey?
+
+  @@index([reference])
+  @@index([status, postedAt, id])
+  @@index([workspaceId, status, postedAt, id], map: "journal_entries_workspace_id_status_posted_at_id_idx")
+  @@map("journal_entries")
+}
+
+model DemoWorkspace {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt     DateTime       @map("expires_at") @db.Timestamptz(3)
+  retiredAt     DateTime?      @map("retired_at") @db.Timestamptz(3)
+  writeRequests Int            @default(0) @map("write_requests")
+  accounts      Account[]
+  journals      JournalEntry[]
+
+  @@map("demo_workspaces")
+}
+
+model LedgerLine {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  journalEntryId String          @map("journal_entry_id") @db.Uuid
+  accountId      String          @map("account_id") @db.Uuid
+  direction      LedgerDirection
+  amountPaise    BigInt          @map("amount_paise")
+  journalEntry   JournalEntry    @relation(fields: [journalEntryId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  account        Account         @relation(fields: [accountId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([journalEntryId])
+  @@index([accountId, journalEntryId])
+  @@map("ledger_lines")
+}
+
+model IdempotencyKey {
+  scope          String        @db.VarChar(120)
+  key            String        @db.VarChar(128)
+  requestHash    String        @map("request_hash") @db.VarChar(64)
+  journalEntryId String?       @unique @map("journal_entry_id") @db.Uuid
+  createdAt      DateTime      @default(dbgenerated()) @map("created_at") @db.Timestamptz(3)
+  journalEntry   JournalEntry? @relation(fields: [journalEntryId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([scope, key])
+  @@map("idempotency_keys")
+}
+
+model ReconciliationBatch {
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId      String?              @map("account_id") @db.Uuid
+  fromDate       DateTime?            @map("from_date") @db.Date
+  toDate         DateTime?            @map("to_date") @db.Date
+  idempotencyKey String?              @map("idempotency_key") @db.VarChar(128)
+  requestHash    String?              @map("request_hash") @db.VarChar(64)
+  summary        Json?
+  format         StatementFormat
+  sourceName     String               @map("source_name") @db.VarChar(255)
+  status         ReconciliationStatus @default(PENDING)
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  completedAt    DateTime?            @map("completed_at") @db.Timestamptz(3)
+  discrepancies  Discrepancy[]
+  account        Account?             @relation(fields: [accountId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([accountId, idempotencyKey])
+  @@index([accountId, createdAt, id])
+  @@map("reconciliation_batches")
+}
+
+model Discrepancy {
+  id                   String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  batchId              String              @map("batch_id") @db.Uuid
+  kind                 DiscrepancyKind
+  reference            String              @db.VarChar(120)
+  statementAmountPaise BigInt?             @map("statement_amount_paise")
+  ledgerAmountPaise    BigInt?             @map("ledger_amount_paise")
+  ledgerOverflowPaise  String?             @map("ledger_overflow_paise") @db.Text
+  sourceRow            Int?                @map("source_row")
+  createdAt            DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  batch                ReconciliationBatch @relation(fields: [batchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([batchId, id])
+  @@index([batchId, kind, id])
+  @@map("discrepancies")
+}
+
+model AuditEvent {
+  id                    String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId             String      @map("account_id") @db.Uuid
+  action                AuditAction
+  actor                 String?     @db.VarChar(63)
+  journalEntryId        String?     @map("journal_entry_id") @db.Uuid
+  reconciliationBatchId String?     @unique @map("reconciliation_batch_id") @db.Uuid
+  occurredAt            DateTime    @map("occurred_at") @db.Timestamptz(3)
+
+  @@unique([accountId, journalEntryId])
+  @@index([accountId, occurredAt, id])
+  @@map("audit_events")
+}

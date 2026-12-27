@@ -1,0 +1,6 @@
+package-lock.json
+apps/api/generated/
+.local/
+.next/
+dist/
+coverage/

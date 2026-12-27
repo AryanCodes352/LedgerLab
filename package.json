@@ -1,0 +1,61 @@
+{
+  "name": "ledgerlab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+  },
+  "scripts": {
+    "api:start": "npm run start --workspace @ledgerlab/api",
+    "web:dev": "npm run dev --workspace @ledgerlab/web -- --hostname 127.0.0.1",
+    "web:build": "npm run build --workspace @ledgerlab/web",
+    "test:e2e": "node scripts/local-db.mjs e2e",
+    "test:e2e:demo": "node scripts/local-db.mjs e2e demo",
+    "test:smoke:live": "playwright test --config playwright.live.config.ts",
+    "scan:release": "node scripts/scan-release.mjs",
+    "db:generate": "npm run db:generate --workspace @ledgerlab/api",
+    "db:migrate": "npm run db:migrate --workspace @ledgerlab/api",
+    "db:local": "node scripts/local-db.mjs migrate",
+    "db:demo": "node --env-file=apps/api/.env --env-file=.local/dev/connection.env scripts/seed-demo.mjs",
+    "test": "node scripts/local-db.mjs test",
+    "test:stress": "node scripts/local-db.mjs stress",
+    "test:integration": "vitest run",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "security": "npm audit --audit-level=low"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^10.0.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.6.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.48.0",
+    "vitest": "^4.0.0",
+    "pg": "^8.16.0"
+  },
+  "optionalDependencies": {
+    "@embedded-postgres/darwin-arm64": "18.7.0-beta.19",
+    "@embedded-postgres/darwin-x64": "18.7.0-beta.19",
+    "@embedded-postgres/linux-arm64": "18.7.0-beta.19",
+    "@embedded-postgres/linux-x64": "18.7.0-beta.19",
+    "@embedded-postgres/windows-x64": "18.7.0-beta.19"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "^3.22.1"
+    },
+    "prisma": {
+      "mysql2": "^3.24.7"
+    }
+  }
+}

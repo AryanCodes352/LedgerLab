@@ -1,0 +1,53 @@
+{
+  "report": "LedgerLab Milestone 4",
+  "recordedDate": "2026-12-27",
+  "postgres": "18.7",
+  "postings": 10000.0,
+  "requests": 10520.0,
+  "invariants": {
+    "unbalanced": 0,
+    "duplicates": 0.0,
+    "negativeRestricted": 0,
+    "projectionMismatches": 0,
+    "deadlocks": 0.0,
+    "unexpectedErrors": 0.0
+  },
+  "levels": [
+    {
+      "workers": 1,
+      "baselineThroughput": 166.2,
+      "throughput": 195.0,
+      "baselineP95": 8.48,
+      "p50": 4.53,
+      "p95": 7.12,
+      "p99": 9.13
+    },
+    {
+      "workers": 4,
+      "baselineThroughput": 411.6,
+      "throughput": 486.5,
+      "baselineP95": 14.0,
+      "p50": 7.32,
+      "p95": 11.02,
+      "p99": 13.74
+    },
+    {
+      "workers": 12,
+      "baselineThroughput": 430.9,
+      "throughput": 540.7,
+      "baselineP95": 66.5,
+      "p50": 20.09,
+      "p95": 28.15,
+      "p99": 39.33
+    },
+    {
+      "workers": 24,
+      "baselineThroughput": 425.3,
+      "throughput": 572.5,
+      "baselineP95": 92.62,
+      "p50": 39.09,
+      "p95": 48.08,
+      "p99": 56.93
+    }
+  ]
+}

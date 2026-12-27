@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: ledgerlab-api
+    runtime: node
+    plan: free
+    autoDeployTrigger: 'off'
+    healthCheckPath: /healthz
+    buildCommand: npm ci --include=dev && npm run db:generate
+    startCommand: npm run api:start
+    envVars:
+      - key: NODE_VERSION
+        value: 24.11.1
+      - key: LEDGERLAB_PUBLIC_DEMO
+        value: '1'
+      - key: LEDGERLAB_REQUIRE_HTTPS
+        value: '1'
+      - key: APP_DATABASE_URL
+        sync: false
+      - key: LEDGERLAB_API_TOKEN
+        sync: false
