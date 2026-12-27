@@ -2,13 +2,13 @@
 
 **Simulated Money Only**
 
-LedgerLab is a local financial operations workspace with a Next.js dashboard, a double-entry PostgreSQL ledger, statement reconciliation, immutable audit history and a repeatable 10,000-posting stress suite.
+LedgerLab is a simulated financial operations workspace with a Next.js dashboard, a double-entry PostgreSQL ledger, statement reconciliation, immutable audit history and a repeatable 10,000-posting local stress suite.
+
+**[Open the live recruiter demo](https://ledgerlab-aryancodes352.vercel.app).** Start a private, one-hour workspace with seeded accounts and reset it from the dashboard. The free-tier API may take a moment to wake up.
 
 ![LedgerLab dashboard with balances, recent activity and a historical benchmark chart](docs/screenshots/dashboard.png)
 
-The recruiter edition is staged as a release candidate. [Hosted demo and release status](docs/deployment.md)
-
-[Recruiter workspace screenshot](docs/screenshots/recruiter-demo.png) · [Mobile benchmarks screenshot](docs/screenshots/benchmarks-mobile.png)
+[Live journal screenshot](docs/screenshots/live-journal.png) · [Mobile benchmarks screenshot](docs/screenshots/benchmarks-mobile.png) · [Deployment and verification](docs/deployment.md)
 
 ## Run locally
 
