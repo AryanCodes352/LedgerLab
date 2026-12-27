@@ -1,12 +1,9 @@
 'use client';
 import {
   Activity,
-  ArrowDownLeft,
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   CheckCircle2,
-  Plus,
   WalletCards,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -130,7 +127,7 @@ export function OverviewPage() {
       ) : (
         <div className="kpi-grid" aria-busy={summary.loading}>
           <div className="kpi">
-            <span className="icon-tile tone-violet">
+            <span className="icon-tile tone-accent">
               <WalletCards size={20} aria-hidden="true" />
             </span>
             <div>
@@ -162,7 +159,7 @@ export function OverviewPage() {
             </div>
           </div>
           <div className="kpi">
-            <span className="icon-tile tone-sky">
+            <span className="icon-tile tone-neutral">
               <BookOpen size={20} aria-hidden="true" />
             </span>
             <div>
@@ -179,10 +176,60 @@ export function OverviewPage() {
           </div>
         </div>
       )}
-      <div className="overview-grid">
+      <div className="overview-grid overview-ledgers">
         <Panel
-          title="Recent activity"
-          subtitle="Latest posted journals"
+          title="Account balances"
+          subtitle="Current ledger projections in INR"
+          action={
+            <Link className="text-link" href="/?view=accounts">
+              Manage accounts <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          }
+        >
+          {accounts.data?.items.length ? (
+            <div
+              className="table-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label="Account balances"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Account</th>
+                    <th scope="col" className="numeric">
+                      Balance (INR)
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {accounts.data.items.map((account) => (
+                    <tr key={account.id}>
+                      <th scope="row">
+                        <strong>{account.name}</strong>
+                        <small>{account.code}</small>
+                      </th>
+                      <td className="numeric">
+                        <Amount value={account.balancePaise} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <State
+              loading={accounts.loading}
+              error={accounts.error}
+              empty="Create an account to start using the ledger."
+              retry={retry}
+            />
+          )}
+        </Panel>
+
+        <Panel
+          title="Recent postings"
+          subtitle="Latest committed journals"
           action={
             <Link className="text-link" href="/?view=journal">
               View journal <ArrowRight size={15} aria-hidden="true" />
@@ -190,99 +237,61 @@ export function OverviewPage() {
           }
         >
           {journals.data?.items.length ? (
-            <ul className="activity-list">
-              {journals.data.items.map((journal) => {
-                const total = journal.lines.reduce(
-                  (sum, line) =>
-                    line.direction === 'CREDIT'
-                      ? sum + BigInt(line.amountPaise)
-                      : sum,
-                  0n,
-                );
-                return (
-                  <li key={journal.id}>
-                    <Link
-                      href={`/?view=journal&journal=${journal.id}`}
-                      className="activity-row"
-                    >
-                      <span
-                        className={`icon-tile ${journal.reversalOfId ? 'tone-amber' : 'tone-violet'}`}
-                      >
-                        {journal.reversalOfId ? (
-                          <ArrowDownLeft size={18} aria-hidden="true" />
-                        ) : (
-                          <ArrowUpRight size={18} aria-hidden="true" />
-                        )}
-                      </span>
-                      <span className="activity-copy">
-                        <strong>
-                          {journal.reference ??
-                            (journal.reversalOfId
-                              ? 'Journal reversal'
-                              : journal.id.slice(0, 8))}
-                        </strong>
-                        <small>{displayTime(journal.postedAt)} UTC</small>
-                      </span>
-                      <Amount value={total} />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <div
+              className="table-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label="Recent postings"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Reference</th>
+                    <th scope="col">Posted (UTC)</th>
+                    <th scope="col" className="numeric">
+                      Amount (INR)
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {journals.data.items.map((journal) => {
+                    const total = journal.lines.reduce(
+                      (sum, line) =>
+                        line.direction === 'CREDIT'
+                          ? sum + BigInt(line.amountPaise)
+                          : sum,
+                      0n,
+                    );
+                    return (
+                      <tr key={journal.id}>
+                        <th scope="row">
+                          <Link
+                            href={`/?view=journal&journal=${journal.id}`}
+                            className="inline-link"
+                          >
+                            {journal.reference ??
+                              (journal.reversalOfId
+                                ? 'Journal reversal'
+                                : journal.id.slice(0, 8))}
+                          </Link>
+                        </th>
+                        <td className="posting-date">
+                          {displayTime(journal.postedAt)}
+                        </td>
+                        <td className="numeric">
+                          <Amount value={total} />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           ) : (
             <State
               loading={journals.loading}
               error={journals.error}
               empty="No journals have been posted yet."
-              retry={retry}
-            />
-          )}
-        </Panel>
-
-        <Panel
-          title="Account balances"
-          subtitle="Current ledger projections"
-          action={
-            <Link
-              className="icon-button"
-              href="/?view=accounts"
-              aria-label="Open account creation"
-              title="Open account creation"
-            >
-              <Plus size={19} />
-            </Link>
-          }
-        >
-          {accounts.data?.items.length ? (
-            <>
-              <ul className="activity-list account-snapshot">
-                {accounts.data.items.map((account) => (
-                  <li className="activity-row" key={account.id}>
-                    <span
-                      className={`account-initial ${account.allowOverdraft ? 'funding-initial' : ''}`}
-                      aria-hidden="true"
-                    >
-                      {account.code.slice(0, 2).toUpperCase()}
-                    </span>
-                    <span className="activity-copy">
-                      <strong>{account.name}</strong>
-                      <small>{account.code}</small>
-                    </span>
-                    <Amount value={account.balancePaise} />
-                  </li>
-                ))}
-              </ul>
-              <div className="panel-footer">
-                <Link className="text-link" href="/?view=accounts">
-                  Manage accounts <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              </div>
-            </>
-          ) : (
-            <State
-              loading={accounts.loading}
-              error={accounts.error}
-              empty="Create an account to start using the ledger."
               retry={retry}
             />
           )}

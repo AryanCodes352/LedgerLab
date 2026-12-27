@@ -258,7 +258,7 @@ export function JournalPage({ initialId }: { initialId: string }) {
                         aria-pressed={active === entry.id}
                         onClick={() => setSelected(entry.id)}
                       >
-                        <span className="icon-tile tone-violet">
+                        <span className="icon-tile tone-accent">
                           <FileText size={16} aria-hidden="true" />
                         </span>
                         <span className="activity-copy">

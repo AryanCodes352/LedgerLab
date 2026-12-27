@@ -14,14 +14,9 @@ import { money } from '../lib/ledger';
 export function Brand({ reversed = false }: { reversed?: boolean }) {
   return (
     <div className={`brand ${reversed ? 'brand-reversed' : ''}`}>
-      <span className="brand-mark" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </span>
       <span>
         Ledger<span className="brand-accent">Lab</span>
-        <small> OPERATIONS DESK</small>
+        <small>Operations desk</small>
       </span>
     </div>
   );

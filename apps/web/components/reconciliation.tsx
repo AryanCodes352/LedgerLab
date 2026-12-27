@@ -250,7 +250,7 @@ export function Reconciliation({
                         resetFilters();
                       }}
                     >
-                      <span className="icon-tile tone-violet">
+                      <span className="icon-tile tone-accent">
                         <FileUp size={17} aria-hidden="true" />
                       </span>
                       <span className="activity-copy">

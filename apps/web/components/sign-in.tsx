@@ -34,11 +34,6 @@ export function SignIn({ demo }: { demo: boolean }) {
     <main className="login-shell">
       <section className="login-identity" aria-label="LedgerLab">
         <Brand reversed />
-        <div className="login-art" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
         <div className="login-description">
           <h1>Ledger operations</h1>
           <p>
@@ -50,7 +45,7 @@ export function SignIn({ demo }: { demo: boolean }) {
       <div className="login-content">
         <SimulationBanner />
         <section className="login-form" aria-labelledby="sign-in-title">
-          <span className="icon-tile tone-violet">
+          <span className="icon-tile tone-accent">
             <LockKeyhole size={23} aria-hidden="true" />
           </span>
           <h2 id="sign-in-title">

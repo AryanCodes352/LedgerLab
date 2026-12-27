@@ -123,7 +123,7 @@ export function Dashboard({
       </a>
       <aside className="sidebar">
         <Link href="/" className="brand-link" aria-label="LedgerLab overview">
-          <Brand reversed />
+          <Brand />
         </Link>
         <nav className="side-nav" aria-label="Workspace">
           {views.map((item) => {
