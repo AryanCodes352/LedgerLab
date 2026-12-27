@@ -3,7 +3,7 @@ import { createServer, type Server } from 'node:http';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
-import { createLedgerClient } from '../src/db.ts';
+import { createLedgerClient, verifyDatabaseTransport } from '../src/db.ts';
 import { runtimePolicy } from '../src/runtime-policy.ts';
 
 const owner = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -72,8 +72,10 @@ async function workspace() {
 it('requires HTTPS, a gateway bearer and an active workspace, and denies browser origins', async () => {
   await expect(runtimePolicy(db)).resolves.toEqual({
     restricted: true,
-    encrypted: false,
   });
+  await expect(
+    verifyDatabaseTransport(process.env.APP_DATABASE_URL!),
+  ).rejects.toThrow('Hosted database requires a verified TLS connection.');
   expect(
     (
       await request('/accounts', undefined, undefined, {

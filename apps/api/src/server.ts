@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { once } from 'node:events';
 import { createApp } from './app.ts';
-import { createLedgerClient } from './db.ts';
+import { createLedgerClient, verifyDatabaseTransport } from './db.ts';
 import { runtimePolicy } from './runtime-policy.ts';
 
 const databaseUrl = process.env.APP_DATABASE_URL;
@@ -40,11 +40,10 @@ const db = createLedgerClient(databaseUrl);
 try {
   const app = createApp({ db, apiToken, demoMode, requireHttps });
   if (requireHttps) {
+    await verifyDatabaseTransport(databaseUrl);
     const policy = await runtimePolicy(db);
-    if (!policy?.restricted || !policy.encrypted)
-      throw new Error(
-        'Hosted database role failed the permission or TLS checks.',
-      );
+    if (!policy?.restricted)
+      throw new Error('Hosted database role failed the permission checks.');
   } else {
     await db.$queryRaw`SELECT 1`;
   }
