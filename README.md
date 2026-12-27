@@ -8,7 +8,7 @@ LedgerLab is a simulated financial operations workspace with a Next.js dashboard
 
 ![LedgerLab dashboard with balances, recent activity and a historical benchmark chart](docs/screenshots/dashboard.png)
 
-[Live journal screenshot](docs/screenshots/live-journal.png) · [Mobile benchmarks screenshot](docs/screenshots/benchmarks-mobile.png) · [Deployment and verification](docs/deployment.md)
+[Recruiter workspace screenshot](docs/screenshots/recruiter-demo.png) · [Live journal screenshot](docs/screenshots/live-journal.png) · [Mobile benchmarks screenshot](docs/screenshots/benchmarks-mobile.png) · [Deployment and verification](docs/deployment.md)
 
 ## Run locally
 
